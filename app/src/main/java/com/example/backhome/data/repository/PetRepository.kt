@@ -1,124 +1,141 @@
 package com.example.backhome.data.repository
 
-import com.example.backhome.data.local.database.PetDao
-import com.example.backhome.data.local.database.PetEntity
+import com.example.backhome.data.dummy.DummyPets
 import com.example.backhome.data.model.Pet
-import com.example.backhome.data.remote.dto.AnimalDataDto
-import com.example.backhome.data.remote.dto.AnimalsResponseDto
-import com.example.backhome.data.remote.dto.IncludedDto
+import com.example.backhome.data.remote.API.PetApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
-/**
- * Repository — single source of truth for Pet data.
- * Combines RescueGroupsApi (remote) with PetDao (local cache).
- *
- * Inject your real RescueGroupsApi + PetDao here via constructor (e.g. Hilt).
- */
-class PetRepository(
-    private val petDao: PetDao
-    // private val api: RescueGroupsApi  // uncomment once your Retrofit service is ready
+@Singleton
+class PetRepository @Inject constructor(
+    private val api: PetApi
 ) {
 
-    /**
-     * Maps the full API response (data + included) into a list of domain Pets.
-     * Call this right after a successful RescueGroupsApi.getAnimals() / search() call.
-     */
-    fun mapResponseToPets(response: AnimalsResponseDto): List<Pet> {
-        val includedByKey = response.included.associateBy { "${it.type}:${it.id}" }
-        return response.data.map { animalData -> mapAnimalToPet(animalData, includedByKey) }
+    private val favoriteIds = MutableStateFlow<Set<String>>(emptySet())
+
+    private var cachedPets = listOf<Pet>()
+
+
+    suspend fun getAvailablePets(
+        page: Int,
+        limit: Int
+    ): Result<List<Pet>> {
+
+        return try {
+
+            cachedPets = DummyPets.pets
+
+            Result.success(
+                DummyPets.pets
+            )
+
+        } catch (e: Exception) {
+
+            Result.failure(e)
+
+        }
     }
 
-    /**
-     * Maps a single "animals" data object (+ resolved includes) to the domain Pet.
-     */
-    private fun mapAnimalToPet(
-        animalData: AnimalDataDto,
-        includedByKey: Map<String, IncludedDto>
-    ): Pet {
-        val attrs = animalData.attributes
-        val rel   = animalData.relationships
 
-        // Resolve relationships against `included` (species / statuses / locations)
-        val species = rel?.species?.data
-            ?.let { includedByKey["${it.type}:${it.id}"] }
-            ?.attributes?.get("singular") as? String
-            ?: "Unknown"
+    suspend fun getAvailablePetsBySpecies(
+        species: String,
+        page: Int,
+        limit: Int
+    ): Result<List<Pet>> {
 
-        val status = rel?.statuses?.data
-            ?.firstOrNull()
-            ?.let { includedByKey["${it.type}:${it.id}"] }
-            ?.attributes?.get("name") as? String
-            ?: "Available"
+        return getAvailablePets(page, limit)
+            .map { pets ->
 
-        val location = rel?.locations?.data
-            ?.let { includedByKey["${it.type}:${it.id}"] }
-            ?.attributes?.get("citystate") as? String
-            ?: ""
+                pets.filter {
+                    it.species.equals(
+                        species,
+                        ignoreCase = true
+                    )
+                }
 
-        return Pet(
-            id                = animalData.id,
-            name              = attrs.name ?: "Unknown",
-            breed             = attrs.breedString ?: attrs.breedPrimary ?: "Mixed Breed",
-            age               = attrs.ageString ?: "",
-            ageGroup          = attrs.ageGroup ?: "",
-            gender            = attrs.sex ?: "",
-            sizeGroup         = attrs.sizeGroup ?: "",
-            species           = species,
-            location          = location,
-            description       = attrs.descriptionText ?: attrs.summary ?: "",
-            imageUrl          = attrs.pictureThumbnailUrl,
-            status            = status,
-            isAdoptionPending = attrs.isAdoptionPending ?: false,
-            isSpecialNeeds    = attrs.isSpecialNeeds ?: false,
-            webUrl            = attrs.url
-        )
+            }
     }
 
-    // ── Local cache mappers ─────────────────────────────────────────────────
 
-    fun Pet.toEntity(isFavorite: Boolean = false) = PetEntity(
-        id                = id,
-        name              = name,
-        breed             = breed,
-        age               = age,
-        ageGroup          = ageGroup,
-        gender            = gender,
-        sizeGroup         = sizeGroup,
-        species           = species,
-        location          = location,
-        description       = description,
-        imageUrl          = imageUrl,
-        status            = status,
-        isAdoptionPending = isAdoptionPending,
-        isSpecialNeeds    = isSpecialNeeds,
-        webUrl            = webUrl,
-        isFavorite        = isFavorite
-    )
+    suspend fun searchPets(
+        query: String,
+        page: Int,
+        limit: Int
+    ): Result<List<Pet>> {
 
-    fun PetEntity.toDomain() = Pet(
-        id                = id,
-        name              = name,
-        breed             = breed,
-        age               = age,
-        ageGroup          = ageGroup,
-        gender            = gender,
-        sizeGroup         = sizeGroup,
-        species           = species,
-        location          = location,
-        description       = description,
-        imageUrl          = imageUrl,
-        status            = status,
-        isAdoptionPending = isAdoptionPending,
-        isSpecialNeeds    = isSpecialNeeds,
-        webUrl            = webUrl
-    )
+        return getAvailablePets(page, limit)
+            .map { pets ->
 
-    // ── Example usage (replace with real Flow-returning functions) ─────────
+                if (query.isBlank()) {
+                    pets
+                } else {
 
-    suspend fun cachePets(pets: List<Pet>) {
-        petDao.insertPets(pets.map { it.toEntity() })
+                    pets.filter {
+
+                        it.name.contains(
+                            query,
+                            ignoreCase = true
+                        )
+                                ||
+                                it.breed.contains(
+                                    query,
+                                    ignoreCase = true
+                                )
+
+                    }
+
+                }
+
+            }
     }
 
-    suspend fun toggleFavorite(petId: String, isFavorite: Boolean) {
-        petDao.setFavorite(petId, isFavorite)
+
+    fun getFavoritePets(): Flow<List<Pet>> {
+
+        return favoriteIds.map { ids ->
+
+            cachedPets.filter {
+                it.id in ids
+            }
+
+        }
+    }
+
+
+    suspend fun toggleFavorite(
+        petId: String,
+        isFavorite: Boolean
+    ) {
+
+        val set =
+            favoriteIds.value.toMutableSet()
+
+
+        if (isFavorite) {
+
+            set.add(petId)
+
+        } else {
+
+            set.remove(petId)
+
+        }
+
+
+        favoriteIds.value = set
+    }
+
+
+    fun findCachedPetById(
+        id: String
+    ): Pet? {
+
+        return cachedPets.find {
+            it.id == id
+        }
+
     }
 }

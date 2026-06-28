@@ -23,19 +23,17 @@ import com.example.backhome.data.model.Pet
 import com.example.backhome.ui.components.PetCard
 
 
-// Change these values whenever you want
 private val HeaderRadius = 30.dp
 private val HeaderPadding = 16.dp
 
 private val TitleSize = 20.sp
 private val SectionSize = 18.sp
 
-// Reduced from 16.dp -> 10.dp so the wider/more-rounded PetCard has less
-// side margin eaten up by the screen, making it visually wider edge-to-edge
+
 private val ListHorizontalPadding = 10.dp
 
 
-// Your font
+
 val LespoFont = FontFamily(
     Font(R.font.new_font)
 )
@@ -47,6 +45,8 @@ fun HomeScreen(
     pets: List<Pet> = emptyList(),
     isLoading: Boolean = false,
     errorMessage: String? = null,
+    favoriteIds: Set<String> = emptySet(),
+    onFavoriteClick: (Pet)->Unit = {},
     onPetClick: (Pet) -> Unit = {}
 ) {
 
@@ -63,7 +63,6 @@ fun HomeScreen(
 
 
 
-        // Rounded Header
 
         Box(
 
@@ -241,46 +240,25 @@ fun HomeScreen(
 
 
 
-                item {
-
-
-                    Text(
-
-                        text =
-                            stringResource(R.string.pets),
-
-                        fontSize = SectionSize,
-
-                        fontWeight =
-                            FontWeight.Medium,
-
-                        fontFamily = LespoFont,
-
-                        color =
-                            colorResource(
-                                R.color.text_primary
-                            )
-
-                    )
-
-
-                }
-
-
-
                 items(
-
                     pets,
-
                     key = {it.id}
-
                 ){ pet ->
-
 
 
                     PetCard(
 
                         pet = pet,
+
+                        isFavorite = pet.id in favoriteIds,
+
+
+                        onFavoriteClick = {
+
+                            onFavoriteClick(pet)
+
+                        },
+
 
                         onClick = {
 
@@ -290,8 +268,8 @@ fun HomeScreen(
 
                     )
 
-
                 }
+
 
 
 

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "709928880416",
+    "project_id": "backhome-1ba89",
+    "storage_bucket": "backhome-1ba89.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:709928880416:android:f4e2461dc49f5301ad2f45",
+        "android_client_info": {
+          "package_name": "com.example.backhome"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCTcJMUnn4lMtKUiW5-PMadITE4eefnhBs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

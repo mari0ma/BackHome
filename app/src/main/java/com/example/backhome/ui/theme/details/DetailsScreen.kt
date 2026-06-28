@@ -1,141 +1,145 @@
 package com.example.backhome.ui.theme.details
 
-
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.backhome.R
 import com.example.backhome.data.model.Pet
 import com.example.backhome.ui.theme.components.PrimaryButton
-import com.example.backhome.ui.theme.components.SecondaryButton
+
+// Define the brown color
+val BrownText = Color(0xFF5D4037)
+// Replace with your font file
+val MyCustomFont = FontFamily.Default
 
 @Composable
 fun DetailsScreen(
     pet: Pet,
-    onBackClick: () -> Unit = {}
+    isFavorite: Boolean = false,
+    onFavoriteClick: () -> Unit = {},
+    onBackClick: () -> Unit = {},
+    onAdoptClick: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(colorResource(R.color.screen_background))
+            .background(Color(0xFFF8F6F2))
             .verticalScroll(rememberScrollState())
     ) {
-        // Image placeholder
+        // Image section kept as requested
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(260.dp)
-                .background(colorResource(R.color.dark_green)),
-            contentAlignment = Alignment.Center
+                .height(350.dp)
         ) {
-            Text("🐾", fontSize = 64.sp)
+            Image(
+                painter = painterResource(id = pet.imageRes),
+                contentDescription = pet.name,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
 
             IconButton(
-                onClick  = onBackClick,
+                onClick = onBackClick,
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(12.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(colorResource(R.color.card_background))
+                    .background(Color.White.copy(alpha = 0.7f))
             ) {
-                Icon(
-                    imageVector        = Icons.Default.ArrowBack,
-                    contentDescription = "Back",
-                    tint               = colorResource(R.color.text_primary)
-                )
+                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = BrownText)
             }
 
             IconButton(
-                onClick  = { /* toggle favorite — wire to FavoriteViewModel */ },
+                onClick = onFavoriteClick,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(12.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(colorResource(R.color.card_background))
+                    .background(Color.White.copy(alpha = 0.7f))
             ) {
                 Icon(
-                    imageVector        = Icons.Default.FavoriteBorder,
-                    contentDescription = stringResource(R.string.favorites),
-                    tint               = colorResource(R.color.lost_red)
+                    imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                    contentDescription = "Favorite",
+                    tint = BrownText
                 )
             }
         }
 
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
-                text       = pet.name,
-                fontSize   = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color      = colorResource(R.color.text_primary)
+                text = pet.name,
+                fontSize = 36.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = BrownText,
+                fontFamily = MyCustomFont
             )
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(8.dp))
 
             Text(
-                text     = pet.location,
-                fontSize = 13.sp,
-                color    = colorResource(R.color.text_secondary)
+                text = pet.location,
+                fontSize = 20.sp,
+                color = BrownText,
+                fontFamily = MyCustomFont
             )
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(24.dp))
 
-            // Info grid
-            Row(modifier = Modifier.fillMaxWidth()) {
-                DetailItem(
-                    label = stringResource(R.string.breed),
-                    value = pet.breed,
-                    modifier = Modifier.weight(1f)
-                )
-                DetailItem(
-                    label = stringResource(R.string.age),
-                    value = pet.age,
-                    modifier = Modifier.weight(1f)
-                )
-                DetailItem(
-                    label = stringResource(R.string.gender),
-                    value = pet.gender,
-                    modifier = Modifier.weight(1f)
-                )
+            // Info grid with borders
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DetailItem(label = stringResource(R.string.breed), value = pet.breed, modifier = Modifier.weight(1f))
+                DetailItem(label = stringResource(R.string.age), value = pet.age, modifier = Modifier.weight(1f))
+                DetailItem(label = stringResource(R.string.gender), value = pet.gender, modifier = Modifier.weight(1f))
             }
 
             Spacer(Modifier.height(24.dp))
 
             Text(
-                text       = stringResource(R.string.description),
-                fontSize   = 15.sp,
-                fontWeight = FontWeight.Medium,
-                color      = colorResource(R.color.text_primary)
+                text = stringResource(R.string.description),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = BrownText,
+                fontFamily = MyCustomFont
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
-                text       = pet.description,
-                fontSize   = 13.sp,
-                color      = colorResource(R.color.text_secondary),
-                lineHeight = 20.sp
+                text = pet.description,
+                fontSize = 15.sp,
+                color = BrownText,
+                lineHeight = 22.sp,
+                fontFamily = MyCustomFont
             )
 
             Spacer(Modifier.height(32.dp))
 
-            PrimaryButton(text = stringResource(R.string.adopt))
-            Spacer(Modifier.height(10.dp))
-            SecondaryButton(text = stringResource(R.string.contact_shelter))
+            PrimaryButton(
+                text = stringResource(R.string.adopt),
+                onClick = onAdoptClick
+            )
 
             Spacer(Modifier.height(24.dp))
         }
@@ -148,9 +152,14 @@ private fun DetailItem(
     value: String,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier) {
-        Text(label, fontSize = 11.sp, color = colorResource(R.color.text_tertiary))
+    Column(
+        modifier = modifier
+            .border(1.dp, BrownText, RoundedCornerShape(12.dp))
+            .padding(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(label, fontSize = 12.sp, color = BrownText, fontFamily = MyCustomFont)
         Spacer(Modifier.height(4.dp))
-        Text(value, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = colorResource(R.color.text_primary))
+        Text(value, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = BrownText, fontFamily = MyCustomFont)
     }
 }

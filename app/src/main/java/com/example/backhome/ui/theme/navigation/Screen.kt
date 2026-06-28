@@ -10,7 +10,6 @@ sealed class Screen(val route: String) {
     object Search    : Screen("search")
     object Favorites : Screen("favorites")
 
-    // Details needs a petId argument
     object Details : Screen("details/{petId}") {
         fun createRoute(petId: String) = "details/$petId"
     }

@@ -15,8 +15,15 @@ import androidx.navigation.compose.rememberNavController
 import com.example.backhome.ui.theme.components.BottomNavBar
 import com.example.backhome.ui.theme.navigation.NavGraph
 import com.example.backhome.ui.theme.navigation.Screen
+import dagger.hilt.android.AndroidEntryPoint
 
-
+/**
+ * @AndroidEntryPoint is required here because hiltViewModel() inside
+ * NavGraph needs an Activity-level Hilt component to attach to. Without it,
+ * Hilt has no way to provide HomeViewModel/SearchViewModel/etc. and the app
+ * crashes on the first screen that calls hiltViewModel().
+ */
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
